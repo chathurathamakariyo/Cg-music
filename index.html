@@ -203,14 +203,15 @@ async function loadLyrics(s){
   lines=[];line=-1;$('lyrics').textContent='Lyrics hoyanawa...';say('♪');
   const raw=s.title.replace(/\(.*?\)|\[.*?\]|official|music|video|lyrics?|audio/gi,'');
   const parts=raw.replace(/[\u0D80-\u0DFF\u200D]+/g,'').split(/[|\-–~]/).map(x=>x.trim()).filter(x=>x.length>2);
-  const qs=[...new Set([parts.slice(0,2).join(' '),...parts.slice(0,2),raw.trim()])].filter(Boolean);
+  const qs=[...new Set([parts.slice(0,2).join(' - '),...parts.slice(0,2),raw.trim()])].filter(Boolean);
   try{
     for(const q of qs){
       const a=await(await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q))).json();
       if(my!==lyrJob)return;
-      const near=a.filter(x=>Math.abs(x.duration-s.len)<8);
-      const hit=near.find(x=>x.syncedLyrics)||near.find(x=>x.plainLyrics);
-      if(hit)return showText(hit.syncedLyrics||hit.plainLyrics);
+      const n=v=>(v||'').toLowerCase().replace(/[^a-z0-9\u0D80-\u0DFF]/g,''),title=n(s.title),gap=x=>Math.abs(x.duration-s.len);
+      const ok=a.filter(x=>(x.syncedLyrics||x.plainLyrics)&&(gap(x)<8||(n(x.trackName).length>3&&title.includes(n(x.trackName))))).sort((x,y)=>gap(x)-gap(y));
+      const hit=ok.find(x=>x.syncedLyrics&&gap(x)<8)||ok[0];
+      if(hit)return showText(gap(hit)<8?hit.syncedLyrics||hit.plainLyrics:hit.plainLyrics||hit.syncedLyrics.replace(/\[.*?\]/g,''));
     }
     throw 0;
   }catch{if(my===lyrJob){$('lyrics').textContent='Me sinduwata lyrics hambune na.';$('lyrics').className='sheet plain';say('Add lyrics obala danna puluwan')}}
