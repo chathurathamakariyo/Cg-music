@@ -172,17 +172,17 @@ function reset(){if(ready)yt.stopVideo();$('stage').classList.remove('yt');$('vi
 async function start(i){
   if(!queue[i])return;
   idx=i;now=queue[i];const my=++job;reset();
-  $('mini').hidden=false;$('note').textContent='Load wenawa...';
+  $('mini').hidden=false;$('note').textContent='';
   $('title').textContent=$('mTitle').textContent=now.title;$('by').textContent=$('mBy').textContent=now.by;
   $('art').src=$('mImg').src=now.img;$('amb').style.backgroundImage=`url("${now.img}")`;
   recent=[now,...recent.filter(r=>r.id!==now.id)].slice(0,20);put('recent',recent);heart();mark();loadLyrics(now);
   play(my);
 }
-/* YouTube official player */
+/* YouTube official player — hidden behind thumbnail to block video & ads */
 function play(my){
   if(location.protocol==='file:')return give('YouTube player ekata app eka host karanna one.',false);
   if(!window.YT?.Player){setTimeout(()=>{if(my===job)play(my)},500);return}
-  $('vid').hidden=false;$('stage').classList.add('yt');
+  $('vid').hidden=false;
   if(yt){if(ready)yt.loadVideoById(now.id);return}
   yt=new YT.Player('yt',{videoId:now.id,playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1,origin:location.origin},events:{
     onReady:()=>{ready=true;yt.loadVideoById(now.id)},
