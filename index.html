@@ -1,84 +1,100 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="si">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Sindu</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700;800&family=Noto+Sans+Sinhala:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--a:#c9a7ff;--b:#ff9ec4;--dim:#a9a4bd;--bg:#0d0b16}
+:root{--sun:#ffd166;--coral:#ff6b6b;--ink:#171033;--plum:#2c1d55;--paper:#fff6e9;--dim:#b3a8d1;--line:#ffffff1c}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Outfit,system-ui,sans-serif;background:radial-gradient(120% 50% at 50% 0,#2b2150,transparent 70%),var(--bg) fixed;color:#fff;min-height:100vh;padding:22px 18px 190px;max-width:680px;margin:auto}
-button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}:focus-visible{outline:2px solid var(--a)}
+body{font-family:'Noto Sans Sinhala',system-ui,sans-serif;background:var(--ink);color:var(--paper);min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) 18px 200px;max-width:720px;margin:auto}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}h1{font-size:30px}
-h2{font-size:19px;margin:24px 0 12px;font-weight:500}
-.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6)}
+h1,h2,#title{font-family:'Gemunu Libre',sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}h1{font-size:44px;font-weight:800;line-height:1}
+h2{font-size:24px;margin:26px 0 12px}
 .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
-.field{display:flex;gap:8px;margin-bottom:12px}.field input{flex:1;min-width:0;border-radius:30px;padding:13px 18px}
-.field button{border-radius:30px;padding:0 20px;background:var(--a);color:#1a1030;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
-.card{text-align:left;min-width:0}.card img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;margin-bottom:8px;box-shadow:0 10px 25px #0007}
-.card:first-child.hero{grid-column:1/-1}.hero img{aspect-ratio:16/9}
+.soft{background:var(--line)}
+.pill{border-radius:30px;padding:9px 18px;background:var(--line);white-space:nowrap}
+.field{display:flex;gap:8px;margin-bottom:12px}.field input{flex:1;min-width:0;border-radius:14px;padding:13px 16px;background:var(--plum)}
+.sun{background:var(--sun);color:var(--ink);font-weight:700;border-radius:14px;padding:12px 20px}
+#chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{text-align:left;min-width:0}.pic{position:relative;border-radius:12px;overflow:hidden;margin-bottom:8px;aspect-ratio:1}
+.pic img{width:100%;height:100%;object-fit:cover}
+.hero{grid-column:1/-1}.hero .pic{aspect-ratio:16/9;border-radius:22px}.hero b{font-size:20px}
 .one{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}b{font-weight:500}small{color:var(--dim)}
-#dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:660px;margin:auto}
-#mini{display:flex;align-items:center;gap:12px;padding:8px;border-radius:22px;margin-bottom:8px;background:rgba(45,36,75,.75)}
-#mini img{width:72px;height:44px;object-fit:cover;border-radius:12px}#mini div{flex:1;min-width:0}
-nav{display:flex;border-radius:30px;padding:5px;background:rgba(20,16,34,.8)}
-nav button{flex:1;padding:10px 0;border-radius:26px;color:var(--dim)}nav .on{background:linear-gradient(120deg,var(--a),var(--b));color:#1a1030;font-weight:700}
-#full{position:fixed;inset:0;background:var(--bg);overflow:hidden;z-index:5;transform:translateY(105%);visibility:hidden;transition:.4s}
+.card.cur b{color:var(--sun)}
+.eq{display:none;position:absolute;right:8px;bottom:8px;gap:3px;align-items:end;height:26px;padding:5px;border-radius:8px;background:#171033cc}
+.eq i{width:4px;height:100%;background:var(--sun);transform-origin:bottom;transform:scaleY(.3)}
+.cur .eq{display:flex}.on-air .cur .eq i{animation:eq .7s ease-in-out infinite alternate}.eq i:nth-child(2){animation-delay:-.45s!important}.eq i:nth-child(3){animation-delay:-.2s!important}
+@keyframes eq{to{transform:scaleY(1)}}
+#dock{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:680px;margin:auto}
+#mini{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;margin-bottom:8px;background:var(--plum);box-shadow:0 8px 24px #0006}
+#mini img{width:46px;height:46px;object-fit:cover;border-radius:50%}#mini div{flex:1;min-width:0}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--sun)}
+nav{display:flex;border-radius:18px;padding:5px;background:#231846}
+nav button{flex:1;padding:9px 0;border-radius:14px;color:var(--dim)}nav .on{background:var(--paper);color:var(--ink);font-weight:700}
+#full{position:fixed;inset:0;background:linear-gradient(#3a2470,var(--ink) 75%);z-index:5;transform:translateY(105%);visibility:hidden;transition:.4s}
 #full.open{transform:none;visibility:visible}
-#amb{position:fixed;inset:-60px;background:center/cover;filter:blur(60px) brightness(.5) saturate(1.6)}
-#inner{position:relative;max-width:460px;height:100%;margin:auto;padding:14px 22px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto}
-.bar{display:flex;justify-content:space-between}
-#stage{position:relative;flex:none;width:min(84%,38vh);aspect-ratio:1;margin:auto;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 25px 60px #000a;transform:scale(.92);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
-#stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
-#vid,#vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
-.playing #stage{transform:scale(1);animation:ring 2.4s ease-out infinite}
-.playing #stage>img{animation:breathe 9s ease-in-out infinite alternate}
-@keyframes ring{0%{box-shadow:0 25px 60px #000a,0 0 0 0 rgba(201,167,255,.6)}100%{box-shadow:0 25px 60px #000a,0 0 0 26px rgba(201,167,255,0)}}
-@keyframes breathe{to{transform:scale(1.08)}}
-#now{flex:none;display:block;width:100%;min-height:80px;margin-top:14px;font-size:clamp(18px,5.4vw,25px);font-weight:700;line-height:1.4}
-#now span{display:block;animation:rise .55s cubic-bezier(.2,1.3,.4,1);background:linear-gradient(100deg,#fff,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.92);filter:blur(8px)}}
-#lyrics{position:fixed;inset:0;z-index:10;overflow-y:auto;text-align:center;padding:45vh 22px;background:rgba(13,11,22,.93);scrollbar-width:none}
-#lyrics p{font-size:clamp(18px,5.6vw,27px);line-height:1.5;max-width:600px;margin:0 auto 20px;opacity:.3;transition:.45s;overflow-wrap:anywhere}
-#lyrics p.on{opacity:1;font-weight:700;color:var(--a);transform:scale(1.05);text-shadow:0 0 24px rgba(201,167,255,.6)}
+#inner{max-width:460px;height:100%;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 22px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#stage{position:relative;flex:none;width:min(84%,38vh);aspect-ratio:1;margin:14px auto}
+#disc{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#0c0820 0 3px,#1d1538 4px 5px);box-shadow:0 22px 50px #0009;animation:spin 8s linear infinite paused}
+#art{position:absolute;inset:19%;width:62%;height:62%;border-radius:50%;object-fit:cover}
+#disc::after{content:"";position:absolute;inset:47.5%;border-radius:50%;background:var(--paper)}
+.on-air #disc{animation-play-state:running}@keyframes spin{to{transform:rotate(360deg)}}
+#vid{position:absolute;inset:0;display:none;border-radius:18px;overflow:hidden}#vid iframe{width:100%;height:100%;border:0}
+#stage.yt #vid{display:block}#stage.yt #disc{display:none}
+#now{flex:none;width:100%;min-height:70px;font-size:clamp(18px,5.4vw,24px);font-weight:700;line-height:1.5;color:var(--sun)}
+.meta{display:flex;align-items:center;gap:10px}.meta div{flex:1;min-width:0}#title{font-size:26px}
+#like.on{color:var(--coral)}#like.on svg{fill:currentColor}
+input[type=range]{width:100%;margin-top:14px;accent-color:var(--sun)}
+.time,.ctl{display:flex;justify-content:space-between;align-items:center}.time{font-size:12px;color:var(--dim)}.ctl{margin-top:8px}.ctl .on{color:var(--sun)}
+.ctl .mid{width:58px;height:58px}#play{width:78px;height:78px;background:var(--coral);color:var(--ink)}#play svg{width:32px;height:32px}
+#note{text-align:center;color:var(--coral);margin-top:10px;font-size:13px}
+.sheet{position:fixed;inset:0;z-index:10;overflow-y:auto;background:var(--ink)}
+#lyrics{text-align:center;padding:45vh 22px;scrollbar-width:none}
+#lyrics p{font-size:clamp(18px,5.6vw,27px);line-height:1.7;max-width:600px;margin:0 auto 18px;opacity:.3;transition:.4s;overflow-wrap:anywhere}
+#lyrics p.on{opacity:1;font-weight:700;color:var(--sun)}
 #lyrics.plain{padding-top:30px;padding-bottom:30px}#lyrics.plain p{opacity:.9;margin-bottom:6px}
-.meta{display:flex;align-items:center;gap:10px;margin-top:8px}.meta div{flex:1;min-width:0}.meta b{font-size:22px;font-weight:700}
-#like.on{color:var(--b)}#like.on svg{fill:currentColor}
-input[type=range]{width:100%;margin-top:14px;accent-color:var(--a)}
-.time{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
-.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.ctl .on{color:var(--a)}
-.ctl .mid{width:60px;height:60px}.ctl #play{width:82px;height:82px;background:linear-gradient(135deg,var(--a),var(--b));color:#1a1030}
-#play svg{width:32px;height:32px}
-#note{text-align:center;color:var(--b);margin-top:14px;font-size:13px}
+#ed{display:flex;flex-direction:column;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 18px 20px}
+#edText{flex:1;min-height:200px;border-radius:14px;padding:14px;background:var(--plum);resize:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1 id="head">Sindu</h1><button id="set" class="ic glass" aria-label="API key"></button></header>
-<form id="keyBox" class="field" hidden><input class="glass" type="password" id="key" placeholder="YouTube Data API v3 key"><button>Save key</button></form>
-<form id="search" class="field" hidden><input class="glass" id="q" placeholder="Sinduwa hari gayakaya hari"><button>Search</button></form>
-<p><small id="msg"></small></p><main id="view"></main>
+<header><h1 id="head">Sindu</h1><button id="set" class="ic soft" aria-label="API key"></button></header>
+<form id="keyBox" class="field" hidden><input type="password" id="key" placeholder="YouTube Data API v3 key"><button class="sun">Save key</button></form>
+<div id="find" hidden>
+  <form id="search" class="field"><input id="q" placeholder="Sinduwa hari gayakaya hari"><button class="sun">Search</button></form>
+  <div id="chips"></div>
+</div>
+<p><small id="msg" role="status"></small></p><main id="view"></main>
 
 <div id="dock">
-  <div id="mini" class="glass" hidden><img id="mImg" alt=""><div id="mText"><b class="one" id="mTitle"></b><small class="one" id="mBy"></small></div><button id="mPlay" class="ic" aria-label="Play or pause"></button><button id="mNext" class="ic" aria-label="Next"></button></div>
-  <nav class="glass"><button data-t="home">Home</button><button data-t="search">Search</button><button data-t="library">Library</button></nav>
+  <div id="mini" hidden><img id="mImg" alt=""><div id="mText"><b class="one" id="mTitle"></b><small class="one" id="mBy"></small></div><button id="mPlay" class="ic" aria-label="Play or pause"></button><button id="mNext" class="ic" aria-label="Next"></button><span id="bar"></span></div>
+  <nav><button data-t="home">Home</button><button data-t="search">Search</button><button data-t="library">Library</button></nav>
 </div>
 
-<div id="full"><div id="amb"></div><div id="inner">
-  <div class="bar"><button id="close" class="ic glass" aria-label="Close"></button><button id="lyrBtn" class="glass" style="border-radius:30px;padding:0 20px">Lyrics</button></div>
-  <div id="stage"><img id="art" alt=""><div id="vid"></div></div>
+<div id="full"><div id="inner">
+  <div class="top"><button id="close" class="ic soft" aria-label="Close"></button><span><button id="edit" class="pill">Add lyrics</button> <button id="lyrBtn" class="pill">Lyrics</button></span></div>
+  <div id="stage"><div id="disc"><img id="art" alt=""></div><div id="vid"></div></div>
   <button id="now"></button>
-  <div id="lyrics" hidden></div>
-  <div class="meta"><div><b class="one" id="title"></b><small class="one" id="by"></small></div><button id="like" class="ic glass" aria-label="Favourite"></button></div>
+  <div class="meta"><div><b class="one" id="title"></b><small class="one" id="by"></small></div><button id="like" class="ic soft" aria-label="Favourite"></button></div>
   <input type="range" id="seek" max="1000" value="0" aria-label="Seek"><div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
-  <div class="ctl"><button id="shuf" class="ic" aria-label="Shuffle"></button><button id="prev" class="ic mid glass" aria-label="Previous"></button><button id="play" class="ic" aria-label="Play or pause"></button><button id="next" class="ic mid glass" aria-label="Next"></button><button id="rep" class="ic" aria-label="Repeat"></button></div>
+  <div class="ctl"><button id="shuf" class="ic" aria-label="Shuffle"></button><button id="prev" class="ic mid soft" aria-label="Previous"></button><button id="play" class="ic" aria-label="Play or pause"></button><button id="next" class="ic mid soft" aria-label="Next"></button><button id="rep" class="ic" aria-label="Repeat"></button></div>
   <p id="note"></p>
 </div></div>
+<div id="lyrics" class="sheet" hidden></div>
+<div id="ed" class="sheet" hidden>
+  <p>Lyrics paste karanna. [00:12.50] wage time thiyenawa nam sinduwa ekka yanawa.</p>
+  <textarea id="edText"></textarea>
+  <button id="edSave" class="sun">Save lyrics</button><button id="edCancel" class="pill">Cancel</button>
+</div>
 <audio id="audio"></audio>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
@@ -91,7 +107,7 @@ const icon=(id,n)=>$(id).innerHTML=`<svg viewBox="0 0 24 24">${P[n]}</svg>`;
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let key=get('key',''),tab='home',trending=[],results=[],recent=get('recent',[]),favs=get('favs',[]);
-let queue=[],idx=0,live=false,now=null,job=0,player=null,shuf=false,rep=false,lines=[],line=-1,fails=0;
+let queue=[],idx=0,live=false,now=null,job=0,lyrJob=0,player=null,shuf=false,rep=false,lines=[],line=-1,fails=0;
 const text=s=>new DOMParser().parseFromString(s,'text/html').documentElement.textContent;
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 const secs=t=>{const m=t.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)||[];return(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)};
@@ -100,7 +116,7 @@ async function call(path,p){
   const r=await fetch(`https://www.googleapis.com/youtube/v3/${path}?`+new URLSearchParams({...p,key})),d=await r.json();
   if(!r.ok)throw new Error(d.error?.message||r.status);return d.items||[];
 }
-const clean=a=>a.filter(v=>v.status?.embeddable!==false).map(v=>({id:v.id,title:text(v.snippet.title),by:v.snippet.channelTitle.replace(/ - Topic$/,''),img:v.snippet.thumbnails.medium.url,len:secs(v.contentDetails.duration)}))
+const clean=a=>a.filter(v=>v.status?.embeddable!==false).map(v=>({id:v.id,title:text(v.snippet.title),by:v.snippet.channelTitle.replace(/ - Topic$/,''),img:(v.snippet.thumbnails.high||v.snippet.thumbnails.medium).url,len:secs(v.contentDetails.duration)}))
   .filter(s=>s.len>60&&s.len<=MAX&&!/mashup|remix|nonstop|jukebox|karaoke|slowed|reaction|shorts/i.test(s.title));
 const PARTS='snippet,contentDetails,status';
 async function find(q){
@@ -122,33 +138,35 @@ function section(name,list,hero){
   if(!list.length)return;
   const h=document.createElement('h2'),g=document.createElement('div');h.textContent=name;g.className='grid';
   list.forEach((s,i)=>{
-    const c=document.createElement('button');c.className='card'+(hero&&!i?' hero':'');
-    const img=new Image();img.src=s.img;img.alt='';img.loading='lazy';
-    const t=document.createElement('b'),m=document.createElement('small');t.textContent=s.title;m.textContent=s.by;t.className=m.className='one';
-    c.append(img,t,m);c.onclick=()=>{queue=list;fails=0;full.classList.add('open');start(i)};g.append(c);
+    const c=document.createElement('button');c.className='card'+(hero&&!i?' hero':'');c.dataset.id=s.id;
+    c.innerHTML='<div class="pic"><img alt="" loading="lazy"><span class="eq"><i></i><i></i><i></i></span></div><b class="one"></b><small class="one"></small>';
+    c.querySelector('img').src=s.img;c.querySelector('b').textContent=s.title;c.querySelector('small').textContent=s.by;
+    c.onclick=()=>{queue=list;fails=0;full.classList.add('open');start(i)};g.append(c);
   });
   $('view').append(h,g);
 }
+const mark=()=>document.querySelectorAll('.card').forEach(c=>c.classList.toggle('cur',c.dataset.id===now?.id));
 function render(){
   $('head').textContent={home:'Sindu',search:'Search',library:'Library'}[tab];
-  $('search').hidden=tab!=='search';$('view').replaceChildren();
+  $('find').hidden=tab!=='search';$('view').replaceChildren();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   if(tab==='home')section('Trending in Sri Lanka',trending,true);
   if(tab==='search')section('Results',results);
-  if(tab==='library'){section('Favourites',favs);section('Recently played',recent)}
+  if(tab==='library'){section('Favourites',favs);section('Recently played',recent);if(!favs.length&&!recent.length)$('view').textContent='Sinduwak play karala heart eka obanna.'}
+  mark();
 }
 
-function ui(on){full.classList.toggle('playing',on);icon('play',on?'pause':'play');icon('mPlay',on?'pause':'play')}
+function ui(on){document.body.classList.toggle('on-air',on);icon('play',on?'pause':'play');icon('mPlay',on?'pause':'play')}
 const heart=()=>$('like').classList.toggle('on',favs.some(f=>f.id===now?.id));
-function reset(){live=false;audio.pause();audio.removeAttribute('src');player?.destroy?.();player=null;$('vid').innerHTML='';ui(false)}
+function reset(){live=false;audio.pause();audio.removeAttribute('src');player?.destroy?.();player=null;$('vid').innerHTML='';$('stage').classList.remove('yt');ui(false)}
 
 async function start(i){
   if(!queue[i])return;
   idx=i;now=queue[i];const my=++job;reset();
   $('mini').hidden=false;$('note').textContent='Load wenawa...';
   $('title').textContent=$('mTitle').textContent=now.title;$('by').textContent=$('mBy').textContent=now.by;
-  $('art').src=$('mImg').src=now.img;$('amb').style.backgroundImage=`url("${now.img}")`;
-  recent=[now,...recent.filter(r=>r.id!==now.id)].slice(0,20);put('recent',recent);heart();loadLyrics(now,my);
+  $('art').src=$('mImg').src=now.img;
+  recent=[now,...recent.filter(r=>r.id!==now.id)].slice(0,20);put('recent',recent);heart();mark();loadLyrics(now);
   try{await stream(my)}catch{if(my===job)embed(my)}
 }
 async function stream(my){
@@ -159,46 +177,53 @@ async function stream(my){
   try{await audio.play()}catch(e){if(e.name!=='NotAllowedError')throw e}
   if(my===job){live=true;$('note').textContent='';fails=0}
 }
-/* stream url eka wada nathnam YouTube player */
 function embed(my){
   if(location.protocol==='file:')return give('Stream link eka block. YouTube player ekata app eka host karanna one.',false);
   if(!window.YT?.Player)return give('YouTube player load une na.',false);
-  reset();const el=document.createElement('div');$('vid').append(el);$('note').textContent='';
-  player=new YT.Player(el,{videoId:now.id,playerVars:{autoplay:1,controls:0,disablekb:1,playsinline:1,origin:location.origin},events:{
+  reset();const el=document.createElement('div');$('vid').append(el);$('stage').classList.add('yt');$('note').textContent='';
+  player=new YT.Player(el,{videoId:now.id,playerVars:{autoplay:1,playsinline:1,origin:location.origin},events:{
     onStateChange:e=>{if(my!==job)return;ui(e.data===1);if(e.data===1)fails=0;if(e.data===0)ended()},
     onError:async()=>{if(my!==job)return;reset();try{await stream(my)}catch{if(my===job)give('Me sinduwa play karanna ba.',true)}}
   }});
 }
 function give(m,skip){reset();$('note').textContent=m;const my=job;if(skip&&++fails<3)setTimeout(()=>{if(my===job)next()},2000)}
 
-async function loadLyrics(s,my){
-  lines=[];line=-1;$('lyrics').className='';$('lyrics').textContent='Lyrics hoyanawa...';say('♪');
-  const q=s.title.replace(/\(.*?\)|\[.*?\]|official|music video|lyrics?|audio/gi,'').split('|')[0].trim();
+function showText(body){
+  lines=[];line=-1;const box=$('lyrics');box.textContent='';
+  body.split('\n').forEach(r=>{
+    const m=r.match(/^\[(\d+):([\d.]+)\](.*)/),p=document.createElement('p');
+    p.textContent=m?m[3].trim()||'♪':r;box.append(p);
+    if(m){const t=m[1]*60+ +m[2];lines.push({t,p});p.onclick=()=>seek(t)}
+  });
+  box.classList.toggle('plain',!lines.length);say(lines.length?'♪':'Lyrics balanna touch karanna');
+}
+async function loadLyrics(s){
+  const my=++lyrJob,own=get('lyr:'+s.id,'');
+  if(own)return showText(own);
+  lines=[];line=-1;$('lyrics').textContent='Lyrics hoyanawa...';say('♪');
+  const raw=s.title.replace(/\(.*?\)|\[.*?\]|official|music|video|lyrics?|audio/gi,'');
+  const parts=raw.replace(/[\u0D80-\u0DFF\u200D]+/g,'').split(/[|\-–~]/).map(x=>x.trim()).filter(x=>x.length>2);
+  const qs=[...new Set([parts.slice(0,2).join(' '),...parts.slice(0,2),raw.trim()])].filter(Boolean);
   try{
-    const a=await(await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q))).json();
-    if(my!==job)return;
-    const near=a.filter(x=>Math.abs(x.duration-s.len)<8);
-    const sync=near.find(x=>x.syncedLyrics),hit=sync||near.find(x=>x.plainLyrics);
-    if(!hit)throw 0;
-    $('lyrics').textContent='';$('lyrics').className=sync?'':'plain';
-    (sync?hit.syncedLyrics:hit.plainLyrics).split('\n').forEach(r=>{
-      const m=r.match(/^\[(\d+):([\d.]+)\](.*)/),p=document.createElement('p');
-      p.textContent=m?m[3].trim()||'♪':r;$('lyrics').append(p);
-      if(m)p.onclick=()=>seek(m[1]*60+ +m[2]);
-      if(m)lines.push({t:m[1]*60+ +m[2],p});
-    });
-    if(!sync)say('Lyrics balanna touch karanna');
-  }catch{if(my===job){$('lyrics').textContent='Me sinduwata lyrics hambune na.';say('♪')}}
+    for(const q of qs){
+      const a=await(await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q))).json();
+      if(my!==lyrJob)return;
+      const near=a.filter(x=>Math.abs(x.duration-s.len)<8);
+      const hit=near.find(x=>x.syncedLyrics)||near.find(x=>x.plainLyrics);
+      if(hit)return showText(hit.syncedLyrics||hit.plainLyrics);
+    }
+    throw 0;
+  }catch{if(my===lyrJob){$('lyrics').textContent='Me sinduwata lyrics hambune na.';$('lyrics').className='sheet plain';say('Add lyrics obala danna puluwan')}}
 }
 const time=()=>player?.getCurrentTime?.()??audio.currentTime;
 const dur=()=>player?.getDuration?.()??audio.duration;
 setInterval(()=>{
-  const t=time()||0,d=dur()||0;$('cur').textContent=fmt(t);$('dur').textContent=fmt(d);$('seek').value=d?t/d*1000:0;
+  const t=time()||0,d=dur()||0;$('cur').textContent=fmt(t);$('dur').textContent=fmt(d);$('seek').value=d?t/d*1000:0;$('bar').style.width=(d?t/d*100:0)+'%';
   let n=-1;while(lines[n+1]&&lines[n+1].t<=t)n++;
   if(n!==line){lines[line]?.p.classList.remove('on');line=n;const p=lines[n]?.p;if(p){p.classList.add('on');say(p.textContent);const b=$('lyrics');if(!b.hidden)b.scrollTo({top:p.offsetTop-b.clientHeight/2+p.clientHeight/2,behavior:'smooth'})}else if(lines.length)say('♪')}
 },300);
 
-function say(t){const e=document.createElement('span');e.textContent=t;$('now').replaceChildren(e)}
+function say(t){$('now').textContent=t}
 const seek=t=>player?player.seekTo?.(t,true):audio.currentTime=t;
 const showLyrics=on=>{$('lyrics').hidden=!on;line=-2};
 function toggle(){
@@ -217,6 +242,10 @@ $('rep').onclick=()=>$('rep').classList.toggle('on',rep=!rep);
 $('like').onclick=()=>{favs=favs.some(f=>f.id===now.id)?favs.filter(f=>f.id!==now.id):[now,...favs];put('favs',favs);heart();render()};
 $('lyrBtn').onclick=$('now').onclick=()=>showLyrics(true);
 $('lyrics').onclick=()=>showLyrics(false);
+let editing=null;
+$('edit').onclick=()=>{editing=now;$('edText').value=get('lyr:'+now.id,'');$('ed').hidden=false};
+$('edCancel').onclick=()=>$('ed').hidden=true;
+$('edSave').onclick=()=>{put('lyr:'+editing.id,$('edText').value.trim());$('ed').hidden=true;if(editing.id===now.id)loadLyrics(now)};
 $('mImg').onclick=$('mText').onclick=()=>full.classList.add('open');$('close').onclick=()=>{showLyrics(false);full.classList.remove('open')};
 $('set').onclick=()=>$('keyBox').hidden=!$('keyBox').hidden;
 $('keyBox').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();put('key',key);$('keyBox').hidden=true;home()};
@@ -225,6 +254,10 @@ $('search').onsubmit=async e=>{
   $('msg').textContent='Hoyanawa...';
   try{results=await find(q);$('msg').textContent=results.length?'':'Sindu hambune na.';render()}catch(x){$('msg').textContent='Search fail: '+x.message}
 };
+[['Aluth sindu','new sinhala song'],['Parana sindu','old sinhala songs'],['Baila','sinhala baila song'],['Adara sindu','sinhala love song'],['Teledrama','sinhala teledrama song']].forEach(([n,q])=>{
+  const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=n;
+  b.onclick=()=>{$('q').value=q;$('search').requestSubmit()};$('chips').append(b);
+});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$('msg').textContent='';render()});
 render();home();
 </script>
