@@ -46,10 +46,11 @@ nav button{flex:1;padding:14px 0;border-radius:30px;font-weight:600;font-size:14
 #inner{position:relative;max-width:460px;height:100%;margin:auto;padding:0 20px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto}
 .top{position:absolute;z-index:2;left:16px;top:calc(12px + env(safe-area-inset-top))}
 #stage{position:relative;flex:none;width:min(86%,40vh);aspect-ratio:1;margin:calc(70px + env(safe-area-inset-top)) auto auto;border-radius:30px;overflow:hidden;background:#000;box-shadow:0 25px 60px #000a;transform:scale(.9);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
-#vid{position:absolute;inset:0;width:100%;height:100%;background:#000}
+/* Thumbnail on top, video invisible behind */
+#art{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;display:block}
+#vid{position:absolute;inset:0;width:100%;height:100%;background:#000;z-index:1;opacity:0;pointer-events:none}
 #vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-#stage.yt #art{visibility:hidden}.on-air #art{animation:none!important}
-#art{width:100%;height:100%;object-fit:cover;display:block}
+.on-air #art{animation:none!important}
 .on-air #stage{transform:scale(1);animation:ring 2.4s ease-out infinite}.on-air #art{animation:breathe 9s ease-in-out infinite alternate}
 @keyframes ring{0%{box-shadow:0 25px 60px #000a,0 0 0 0 #c9a7ff99}100%{box-shadow:0 25px 60px #000a,0 0 0 24px #c9a7ff00}}
 @keyframes breathe{to{transform:scale(1.08)}}
@@ -167,7 +168,7 @@ function render(){
 let yt=null,ready=false;
 function ui(on){document.body.classList.toggle('on-air',on);icon('play',on?'pause':'play');icon('mPlay',on?'pause':'play')}
 const heart=()=>$('like').classList.toggle('on',favs.some(f=>f.id===now?.id));
-function reset(){if(ready)yt.stopVideo();$('stage').classList.remove('yt');$('vid').hidden=true;ui(false)}
+function reset(){if(ready)yt.stopVideo();$('vid').hidden=true;ui(false)}
 
 async function start(i){
   if(!queue[i])return;
@@ -178,7 +179,7 @@ async function start(i){
   recent=[now,...recent.filter(r=>r.id!==now.id)].slice(0,20);put('recent',recent);heart();mark();loadLyrics(now);
   play(my);
 }
-/* YouTube official player — hidden behind thumbnail to block video & ads */
+/* Hidden YouTube player — audio only, video never shown */
 function play(my){
   if(location.protocol==='file:')return give('YouTube player ekata app eka host karanna one.',false);
   if(!window.YT?.Player){setTimeout(()=>{if(my===job)play(my)},500);return}
