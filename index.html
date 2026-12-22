@@ -47,6 +47,13 @@ nav button{flex:1;padding:14px 0;border-radius:30px;font-weight:600;font-size:14
 .top{position:absolute;z-index:2;left:16px;top:calc(12px + env(safe-area-inset-top))}
 #stage{position:relative;flex:none;width:min(86%,40vh);aspect-ratio:1;margin:calc(70px + env(safe-area-inset-top)) auto auto;border-radius:30px;overflow:hidden;box-shadow:0 25px 60px #000a;transform:scale(.9);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
 #art{width:100%;height:100%;object-fit:cover}
+#videoWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
+#videoWrap.on{opacity:1;pointer-events:auto}
+#videoWrap video{width:100%;height:100%;object-fit:contain;background:#000}
+#videoWrap .vbadge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;background:#000a;color:#fff;backdrop-filter:blur(8px)}
+#videoWrap .vplay{position:absolute;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#ffffff2e;border:1px solid #fff5;backdrop-filter:blur(10px);opacity:0;transition:.25s}
+#videoWrap:not(.playing) .vplay{opacity:1}
+#videoWrap .vplay svg{width:30px;height:30px}
 .on-air #stage{transform:scale(1);animation:ring 2.4s ease-out infinite}.on-air #art{animation:breathe 9s ease-in-out infinite alternate}
 @keyframes ring{0%{box-shadow:0 25px 60px #000a,0 0 0 0 #c9a7ff99}100%{box-shadow:0 25px 60px #000a,0 0 0 24px #c9a7ff00}}
 @keyframes breathe{to{transform:scale(1.08)}}
@@ -68,6 +75,7 @@ input[type=range]{width:100%;margin-top:8px;accent-color:#fff;height:4px}
 #lyrics.plain{padding-top:30px;padding-bottom:30px}#lyrics.plain p{opacity:.95;filter:none;margin-bottom:6px}
 #ed{display:flex;flex-direction:column;gap:12px;padding:20px 18px}
 #edText{flex:1;min-height:200px;border-radius:16px;padding:14px;background:var(--card)}
+#vidBtn{display:flex;align-items:center;gap:6px}#vidBtn.on{background:#ffffff1f;color:var(--b)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -86,12 +94,19 @@ input[type=range]{width:100%;margin-top:8px;accent-color:#fff;height:4px}
 
 <div id="full"><div id="amb"></div><div id="inner">
   <div class="top"><button id="close" class="ic soft" aria-label="Close"></button></div>
-  <div id="stage"><img id="art" alt=""></div>
+  <div id="stage">
+    <img id="art" alt="">
+    <div id="videoWrap" aria-hidden="true">
+      <video id="video" playsinline preload="metadata"></video>
+      <span class="vbadge">▶ Video</span>
+      <button class="vplay" id="vplay" aria-label="Play video"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
   <div class="meta glass"><div><b class="one" id="title"></b><small class="one" id="by"></small></div><button id="like" class="ic soft" aria-label="Favourite"></button></div>
   <button id="now" class="msg"></button>
   <input type="range" id="seek" max="1000" value="0" aria-label="Seek"><div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
   <div class="ctl"><button id="shuf" class="ic" aria-label="Shuffle"></button><button id="prev" class="ic mid soft" aria-label="Previous"></button><button id="play" class="ic soft" aria-label="Play or pause"></button><button id="next" class="ic mid soft" aria-label="Next"></button><button id="rep" class="ic" aria-label="Repeat"></button></div>
-  <div class="tools glass"><button id="lyrBtn">Lyrics</button><button id="edit">Add lyrics</button></div>
+  <div class="tools glass"><button id="vidBtn">Video</button><button id="lyrBtn">Lyrics</button><button id="edit">Add lyrics</button></div>
   <p id="note"></p>
 </div></div>
 <div id="lyrics" class="sheet" hidden></div>
@@ -102,9 +117,10 @@ input[type=range]{width:100%;margin-top:8px;accent-color:#fff;height:4px}
 </div>
 <audio id="audio"></audio>
 <script>
-const API='https://chcartoon.netlify.app/api/yt?url=',MAX=270;
-const $=id=>document.getElementById(id),audio=$('audio'),full=$('full');
-const P={play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',pause:'<path d="M9 5v14M15 5v14" stroke-width="3.5"/>',next:'<path d="M5 6l9 6-9 6zM18 6v12" fill="currentColor"/>',prev:'<path d="M19 6l-9 6 9 6zM6 6v12" fill="currentColor"/>',shuf:'<path d="M3 7h3c6 0 6 10 12 10h3M3 17h3c6 0 6-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/>',rep:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/>',heart:'<path d="M12 20S3 14.500 3 8.500C3 4 9 3 12 7c3-4 9-3 9 1.500C21 14.500 12 20 12 20z"/>',down:'<path d="M6 9l6 6 6-6"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'};
+const API='https://chcartoon.netlify.app/api/yt?url=';
+const MAX=600;
+const $=id=>document.getElementById(id),audio=$('audio'),video=$('video'),full=$('full');
+const P={play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',pause:'<path d="M9 5v14M15 5v14" stroke-width="3.5"/>',next:'<path d="M5 6l9 6-9 6zM18 6v12" fill="currentColor"/>',prev:'<path d="M19 6l-9 6 9 6zM6 6v12" fill="currentColor"/>',shuf:'<path d="M3 7h3c6 0 6 10 12 10h3M3 17h3c6 0 6-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/>',rep:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/>',heart:'<path d="M12 20S3 14.5 3 8.5C3 4 9 3 12 7c3-4 9-3 9 1.5C21 14.5 12 20 12 20z"/>',down:'<path d="M6 9l6 6 6-6"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'};
 const icon=(id,n)=>$(id).innerHTML=`<svg viewBox="0 0 24 24">${P[n]}</svg>`;
 [['set','key'],['mPlay','play'],['play','play'],['mNext','next'],['next','next'],['prev','prev'],['shuf','shuf'],['rep','rep'],['like','heart'],['close','down'],['find2','find']].forEach(a=>icon(...a));
 
@@ -112,6 +128,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let key=get('key',''),tab='home',trending=[],results=[],recent=get('recent',[]),favs=get('favs',[]);
 let queue=[],idx=0,now=null,job=0,lyrJob=0,shuf=false,rep=false,lines=[],line=-1,fails=0;
+let videoOn=false,videoUrl='',retry=0,blobUrl='';
 const text=s=>new DOMParser().parseFromString(s,'text/html').documentElement.textContent;
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 const secs=t=>{const m=t.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)||[];return(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)};
@@ -121,11 +138,11 @@ async function call(path,p){
   if(!r.ok)throw new Error(d.error?.message||r.status);return d.items||[];
 }
 const clean=a=>a.filter(v=>v.status?.embeddable!==false).map(v=>({id:v.id,title:text(v.snippet.title),by:v.snippet.channelTitle.replace(/ - Topic$/,''),img:(v.snippet.thumbnails.high||v.snippet.thumbnails.medium).url,len:secs(v.contentDetails.duration)}))
-  .filter(s=>s.len>60&&s.len<=MAX&&!/mashup|remix|nonstop|jukebox|karaoke|slowed|reaction|shorts/i.test(s.title));
+  .filter(s=>s.len>60&&s.len<=MAX&&!/slowed|reaction|shorts/i.test(s.title));
 const PARTS='snippet,contentDetails,status';
 async function find(q){
   const c=get('q:'+q,null);if(c&&Date.now()-c.t<108e5)return c.d;
-  const f=await call('search',{part:'id',type:'video',videoCategoryId:'10',videoEmbeddable:'true',videoDuration:'medium',maxResults:50,regionCode:'LK',q});
+  const f=await call('search',{part:'id',type:'video',videoCategoryId:'10',videoEmbeddable:'true',videoDuration:'long',maxResults:50,regionCode:'LK',q});
   const d=f.length?clean(await call('videos',{part:PARTS,id:f.map(i=>i.id.videoId).join()})):[];
   put('q:'+q,{t:Date.now(),d});return d;
 }
@@ -145,7 +162,7 @@ function section(name,list,hero,row){
     const c=document.createElement('button');c.className='card'+(hero&&!i?' hero':'');c.dataset.id=s.id;
     c.innerHTML='<div class="pic"><img alt="" loading="lazy"><span class="eq"><i></i><i></i><i></i></span></div><b class="one"></b><small class="one"></small>';
     c.querySelector('img').src=s.img;c.querySelector('b').textContent=s.title;c.querySelector('small').textContent=s.by;
-    c.onclick=()=>{queue=list;fails=0;full.classList.add('open');start(i)};g.append(c);
+    c.onclick=()=>{queue=list;fails=0;retry=0;full.classList.add('open');start(i)};g.append(c);
   });
   $('view').append(h,g);
 }
@@ -161,30 +178,110 @@ function render(){
   mark();
 }
 
+/* ===== IndexedDB — Blob temporary store ===== */
+let dbp=null;
+function db(){
+  if(dbp)return dbp;
+  dbp=new Promise((res,rej)=>{
+    const r=indexedDB.open('sindu',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('blobs',{keyPath:'id'});
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+  });
+  return dbp;
+}
+async function dbGet(id){
+  try{const d=await db();return await new Promise(res=>{const q=d.transaction('blobs').objectStore('blobs').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch{return null}
+}
+async function dbPut(id,blob){
+  try{const d=await db();await new Promise(res=>{const t=d.transaction('blobs','readwrite');t.objectStore('blobs').put({id,blob,t:Date.now()});t.oncomplete=res;t.onerror=res})}catch{}
+}
+async function dbDel(id){
+  try{const d=await db();await new Promise(res=>{const t=d.transaction('blobs','readwrite');t.objectStore('blobs').delete(id);t.oncomplete=res;t.onerror=res})}catch{}
+}
+/* API එකෙන් stream URL එක ගෙන fetch කරලා Blob එකක් හදනවා */
+async function fetchBlob(id){
+  const r=await fetch(API+encodeURIComponent('https://youtu.be/'+id)),d=await r.json();
+  const url=d.best_mp3?.url;
+  if(!url)throw new Error('No stream');
+  const res=await fetch(url);
+  if(!res.ok)throw new Error('Fetch fail');
+  const blob=await res.blob();
+  await dbPut(id,blob);
+  return {blob,videoUrl:(d.video_qualities?.[0]?.url)||''};
+}
+
 function ui(on){document.body.classList.toggle('on-air',on);icon('play',on?'pause':'play');icon('mPlay',on?'pause':'play')}
 const heart=()=>$('like').classList.toggle('on',favs.some(f=>f.id===now?.id));
-function reset(){audio.pause();audio.removeAttribute('src');ui(false)}
+function reset(){audio.pause();audio.removeAttribute('src');if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=''}video.pause();video.removeAttribute('src');video.onerror=null;ui(false)}
 
+function setVideo(on){
+  videoOn=on;
+  $('videoWrap').classList.toggle('on',on);
+  $('videoWrap').setAttribute('aria-hidden',!on);
+  $('vidBtn').classList.toggle('on',on);
+  if(on&&videoUrl){
+    if(!video.getAttribute('src'))video.src=videoUrl;
+    $('videoWrap').classList.toggle('playing',!video.paused);
+  }
+}
+$('vidBtn').onclick=()=>{
+  if(!videoUrl){$('note').textContent='Me sinduwata video stream ekak hambune na.';return}
+  setVideo(!videoOn);
+};
+$('vplay').onclick=e=>{
+  e.stopPropagation();
+  if(!video.getAttribute('src')&&videoUrl)video.src=videoUrl;
+  if(video.paused){video.play().catch(()=>{})}else video.pause();
+};
+
+/* ====== සින්දුව load කරන ප්‍රධාන function ====== */
 async function start(i){
   if(!queue[i])return;
-  idx=i;now=queue[i];const my=++job;reset();
+  idx=i;now=queue[i];const my=++job;reset();retry=0;
+  videoUrl='';setVideo(false);
   $('mini').hidden=false;$('note').textContent='Load wenawa...';
   $('title').textContent=$('mTitle').textContent=now.title;$('by').textContent=$('mBy').textContent=now.by;
   $('art').src=$('mImg').src=now.img;$('amb').style.backgroundImage=`url("${now.img}")`;
   recent=[now,...recent.filter(r=>r.id!==now.id)].slice(0,20);put('recent',recent);heart();mark();loadLyrics(now);
-  for(let n=0;n<2;n++){
-    try{await stream(my);return}catch{if(my!==job)return}
+  await loadAndPlay(my);
+}
+
+/* Blob එකක් හදලා play කරනවා. නැත්තං API එකෙන් අලුතෙන් ගන්නවා */
+async function loadAndPlay(my){
+  try{
+    const cached=await dbGet(now.id);
+    let blob,vurl='';
+    if(cached&&cached.blob){blob=cached.blob}
+    else{const r=await fetchBlob(now.id);blob=r.blob;vurl=r.videoUrl}
+    if(my!==job)return;
+    videoUrl=vurl;
+    if(blobUrl)URL.revokeObjectURL(blobUrl);
+    blobUrl=URL.createObjectURL(blob);
+    audio.src=blobUrl;
+    audio.load();
+    await audio.play().catch(e=>{if(e.name!=='NotAllowedError')throw e});
+    if(my===job){$('note').textContent='';fails=0;retry=0}
+  }catch(e){
+    if(my!==job)return;
+    await dbDel(now.id);
+    await streamRetry(my);
   }
-  give('Me sinduwa play karanna ba. Ilaga eka...',true);
 }
-async function stream(my){
-  const d=await(await fetch(API+encodeURIComponent('https://youtu.be/'+now.id))).json();
+
+/* Stream කැඩුනාම → නිශ්ශබ්දව API එකෙන් අලුත් Blob එකක් ගන්නවා */
+async function streamRetry(my){
   if(my!==job)return;
-  if(!d.best_mp3?.url)throw 0;
-  audio.src=d.best_mp3.url;
-  try{await audio.play()}catch(e){if(e.name!=='NotAllowedError')throw e}
-  if(my===job){$('note').textContent='';fails=0}
+  retry++;
+  if(retry>3){
+    give('Me sinduwa play karanna ba. Ilaga eka...',true);
+    return;
+  }
+  reset();
+  await new Promise(r=>setTimeout(r,500));
+  if(my!==job)return;
+  await loadAndPlay(my);
 }
+
 function give(m,skip){reset();$('note').textContent=m;const my=job;if(skip&&++fails<3)setTimeout(()=>{if(my===job)next()},2000)}
 
 function showText(body){
@@ -229,7 +326,6 @@ setInterval(()=>{
 
 function words(el,t){el.textContent='';t.split(/\s+/).filter(Boolean).forEach(w=>{const e=document.createElement('span');e.className='w';e.textContent=w;el.append(e,' ')})}
 function say(t,sing){words($('now'),t);$('now').classList.toggle('msg',!sing)}
-/* line time eka akuru gananata bedala wachana purawanawa */
 function fill(el,f){const w=el.querySelectorAll('.w'),all=[...w].reduce((n,e)=>n+e.textContent.length,0);let done=0;w.forEach(e=>{const len=e.textContent.length,p=Math.max(0,Math.min(1,(f*all-done)/len));done+=len;e.style.setProperty('--p',p*100+'%');e.classList.toggle('sing',p>0&&p<1)})}
 (function frame(){const l=lines[line];if(l){const span=Math.min((lines[line+1]?.t??l.t+5)-l.t,Math.max(1.5,l.p.textContent.length*.18)),f=(time()-l.t)/span;fill(l.p,f);fill($('now'),f)}requestAnimationFrame(frame)})();
 const seek=t=>audio.currentTime=t;
@@ -239,8 +335,21 @@ function toggle(){
 }
 const next=()=>start(shuf?Math.floor(Math.random()*queue.length):(idx+1)%queue.length);
 function ended(){if(!rep)return next();audio.currentTime=0;audio.play()}
-audio.onplay=()=>ui(true);audio.onpause=()=>ui(false);audio.onended=ended;
-audio.onerror=()=>{if(audio.getAttribute('src'))give('Stream eka kedila giya.',true)};
+audio.onplay=()=>{ui(true);if(videoOn&&videoUrl){video.currentTime=audio.currentTime;video.play().catch(()=>{})}};
+audio.onpause=()=>{ui(false);video.pause()};
+audio.onseeked=()=>{if(videoOn&&videoUrl)video.currentTime=audio.currentTime};
+audio.onended=ended;
+
+/* ====== Stream කැඩුනාම → නිශ්ශබ්දව අලුත් Blob එකක් ගන්නවා ====== */
+audio.onerror=()=>{
+  if(!audio.getAttribute('src'))return;
+  const my=job;
+  dbDel(now.id).finally(()=>{if(my===job)streamRetry(my)});
+};
+
+video.onerror=()=>{$('note').textContent='Video stream eka load une na.'};
+video.onclick=()=>{if(video.paused)video.play().catch(()=>{});else video.pause()};
+video.ontimeupdate=()=>{if(videoOn&&!audio.paused&&Math.abs(video.currentTime-audio.currentTime)>0.4)audio.currentTime=video.currentTime};
 $('seek').oninput=e=>seek(e.target.value/1000*(dur()||0));
 $('play').onclick=$('mPlay').onclick=toggle;$('next').onclick=$('mNext').onclick=next;
 $('prev').onclick=()=>start((idx-1+queue.length)%queue.length);
@@ -253,7 +362,7 @@ let editing=null;
 $('edit').onclick=()=>{editing=now;$('edText').value=get('lyr:'+now.id,'');$('ed').hidden=false};
 $('edCancel').onclick=()=>$('ed').hidden=true;
 $('edSave').onclick=()=>{put('lyr:'+editing.id,$('edText').value.trim());$('ed').hidden=true;if(editing.id===now.id)loadLyrics(now)};
-$('mImg').onclick=$('mText').onclick=()=>full.classList.add('open');$('close').onclick=()=>{showLyrics(false);full.classList.remove('open')};
+$('mImg').onclick=$('mText').onclick=()=>full.classList.add('open');$('close').onclick=()=>{showLyrics(false);setVideo(false);full.classList.remove('open')};
 $('set').onclick=()=>$('keyBox').hidden=!$('keyBox').hidden;
 $('keyBox').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();put('key',key);$('keyBox').hidden=true;home()};
 $('search').onsubmit=async e=>{
