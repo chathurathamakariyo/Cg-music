@@ -23,7 +23,7 @@ h2{font-size:23px;font-weight:800;margin:26px 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
 .row{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none}.row .card{flex:0 0 44%;max-width:220px}
 .card{text-align:left;min-width:0}.pic{position:relative;border-radius:18px;overflow:hidden;margin-bottom:8px;aspect-ratio:1;background:var(--card)}
-.pic img{width:100%;height:100%;object-fit:cover}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .hero{grid-column:1/-1}.hero .pic{aspect-ratio:16/9}
 .one{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}b{font-weight:600}small{color:var(--dim)}
 .card.cur b{color:var(--a)}
@@ -46,9 +46,14 @@ nav button{flex:1;padding:14px 0;border-radius:30px;font-weight:600;font-size:14
 #inner{position:relative;max-width:460px;height:100%;margin:auto;padding:0 20px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto}
 .top{position:absolute;z-index:2;left:16px;top:calc(12px + env(safe-area-inset-top))}
 #stage{position:relative;flex:none;width:min(86%,40vh);aspect-ratio:1;margin:calc(70px + env(safe-area-inset-top)) auto auto;border-radius:30px;overflow:hidden;box-shadow:0 25px 60px #000a;transform:scale(.9);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
-#vid,#vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-#stage.yt #art{visibility:hidden}.on-air #art{animation:none!important}
-#art{width:100%;height:100%;object-fit:cover}
+#art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+#videoWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
+#videoWrap.on{opacity:1;pointer-events:auto}
+#videoWrap video{width:100%;height:100%;object-fit:contain;background:#000}
+#videoWrap .vbadge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;background:#000a;backdrop-filter:blur(8px)}
+#videoWrap .vplay{position:absolute;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#ffffff2e;border:1px solid #fff5;backdrop-filter:blur(10px);transition:.25s}
+#videoWrap.playing .vplay{opacity:0}
+#videoWrap .vplay svg{width:30px;height:30px}
 .on-air #stage{transform:scale(1);animation:ring 2.4s ease-out infinite}.on-air #art{animation:breathe 9s ease-in-out infinite alternate}
 @keyframes ring{0%{box-shadow:0 25px 60px #000a,0 0 0 0 #c9a7ff99}100%{box-shadow:0 25px 60px #000a,0 0 0 24px #c9a7ff00}}
 @keyframes breathe{to{transform:scale(1.08)}}
@@ -70,6 +75,7 @@ input[type=range]{width:100%;margin-top:8px;accent-color:#fff;height:4px}
 #lyrics.plain{padding-top:30px;padding-bottom:30px}#lyrics.plain p{opacity:.95;filter:none;margin-bottom:6px}
 #ed{display:flex;flex-direction:column;gap:12px;padding:20px 18px}
 #edText{flex:1;min-height:200px;border-radius:16px;padding:14px;background:var(--card)}
+#vidBtn.on{background:#ffffff1f;color:var(--b)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -88,12 +94,19 @@ input[type=range]{width:100%;margin-top:8px;accent-color:#fff;height:4px}
 
 <div id="full"><div id="amb"></div><div id="inner">
   <div class="top"><button id="close" class="ic soft" aria-label="Close"></button></div>
-  <div id="stage"><img id="art" alt=""><div id="vid" hidden><div id="yt"></div></div></div>
+  <div id="stage">
+    <img id="art" alt="">
+    <div id="videoWrap" aria-hidden="true">
+      <video id="video" playsinline preload="metadata" muted></video>
+      <span class="vbadge">▶ Video</span>
+      <button class="vplay" id="vplay" aria-label="Play video"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
   <div class="meta glass"><div><b class="one" id="title"></b><small class="one" id="by"></small></div><button id="like" class="ic soft" aria-label="Favourite"></button></div>
   <button id="now" class="msg"></button>
   <input type="range" id="seek" max="1000" value="0" aria-label="Seek"><div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
   <div class="ctl"><button id="shuf" class="ic" aria-label="Shuffle"></button><button id="prev" class="ic mid soft" aria-label="Previous"></button><button id="play" class="ic soft" aria-label="Play or pause"></button><button id="next" class="ic mid soft" aria-label="Next"></button><button id="rep" class="ic" aria-label="Repeat"></button></div>
-  <div class="tools glass"><button id="lyrBtn">Lyrics</button><button id="edit">Add lyrics</button></div>
+  <div class="tools glass"><button id="vidBtn">Video</button><button id="lyrBtn">Lyrics</button><button id="edit">Add lyrics</button></div>
   <p id="note"></p>
 </div></div>
 <div id="lyrics" class="sheet" hidden></div>
@@ -102,11 +115,12 @@ input[type=range]{width:100%;margin-top:8px;accent-color:#fff;height:4px}
   <textarea id="edText"></textarea>
   <button id="edSave" class="sun">Save lyrics</button><button id="edCancel" class="pill">Cancel</button>
 </div>
-<script src="https://www.youtube.com/iframe_api"></script>
+<audio id="audio"></audio>
 <script>
+const API='https://chcartoon.netlify.app/api/yt?url=';
 const MAX=600;
-const $=id=>document.getElementById(id),full=$('full');
-const P={play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',pause:'<path d="M9 5v14M15 5v14" stroke-width="3.5"/>',next:'<path d="M5 6l9 6-9 6zM18 6v12" fill="currentColor"/>',prev:'<path d="M19 6l-9 6 9 6zM6 6v12" fill="currentColor"/>',shuf:'<path d="M3 7h3c6 0 6 10 12 10h3M3 17h3c6 0 6-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/>',rep:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/>',heart:'<path d="M12 20S3 14.500 3 8.500C3 4 9 3 12 7c3-4 9-3 9 1.500C21 14.500 12 20 12 20z"/>',down:'<path d="M6 9l6 6 6-6"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'};
+const $=id=>document.getElementById(id),audio=$('audio'),video=$('video'),full=$('full');
+const P={play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',pause:'<path d="M9 5v14M15 5v14" stroke-width="3.5"/>',next:'<path d="M5 6l9 6-9 6zM18 6v12" fill="currentColor"/>',prev:'<path d="M19 6l-9 6 9 6zM6 6v12" fill="currentColor"/>',shuf:'<path d="M3 7h3c6 0 6 10 12 10h3M3 17h3c6 0 6-10 12-10h3M18 4l3 3-3 3M18 14l3 3-3 3"/>',rep:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 013-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 01-3 3H4"/>',heart:'<path d="M12 20S3 14.5 3 8.5C3 4 9 3 12 7c3-4 9-3 9 1.5C21 14.5 12 20 12 20z"/>',down:'<path d="M6 9l6 6 6-6"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'};
 const icon=(id,n)=>$(id).innerHTML=`<svg viewBox="0 0 24 24">${P[n]}</svg>`;
 [['set','key'],['mPlay','play'],['play','play'],['mNext','next'],['next','next'],['prev','prev'],['shuf','shuf'],['rep','rep'],['like','heart'],['close','down'],['find2','find']].forEach(a=>icon(...a));
 
@@ -114,22 +128,34 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let key=get('key',''),tab='home',trending=[],results=[],recent=get('recent',[]),favs=get('favs',[]);
 let queue=[],idx=0,now=null,job=0,lyrJob=0,shuf=false,rep=false,lines=[],line=-1,fails=0;
+let videoOn=false,videoUrl='',retry=0;
 const text=s=>new DOMParser().parseFromString(s,'text/html').documentElement.textContent;
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 const secs=t=>{const m=t.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)||[];return(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)};
+
+/* HD thumbnail: maxres → hq720 → mqdefault (okkoma 16:9, kalu theeru na) */
+function pic(el,id,done){
+  const sizes=['maxresdefault','hq720','mqdefault'];let i=0;
+  const go=()=>el.src=`https://i.ytimg.com/vi/${id}/${sizes[i]}.jpg`;
+  const bad=()=>{if(i<sizes.length-1){i++;go()}};
+  el.onerror=bad;
+  /* nathi size ekakata YouTube 120px placeholder ekak ewanawa */
+  el.onload=()=>{if(el.naturalWidth<=120&&i<sizes.length-1)bad();else done?.(el.src)};
+  go();
+}
 
 async function call(path,p){
   const r=await fetch(`https://www.googleapis.com/youtube/v3/${path}?`+new URLSearchParams({...p,key})),d=await r.json();
   if(!r.ok)throw new Error(d.error?.message||r.status);return d.items||[];
 }
-const clean=a=>a.filter(v=>v.status?.embeddable!==false).map(v=>({id:v.id,title:text(v.snippet.title),by:v.snippet.channelTitle.replace(/ - Topic$/,''),img:(v.snippet.thumbnails.high||v.snippet.thumbnails.medium).url,len:secs(v.contentDetails.duration)}))
-  .filter(s=>s.len>60&&s.len<=MAX&&!/mashup|remix|nonstop|jukebox|karaoke|slowed|reaction|shorts/i.test(s.title));
+const clean=a=>a.filter(v=>v.status?.embeddable!==false).map(v=>({id:v.id,title:text(v.snippet.title),by:v.snippet.channelTitle.replace(/ - Topic$/,''),len:secs(v.contentDetails.duration)}))
+  .filter(s=>s.len>60&&s.len<=MAX&&!/slowed|reaction|shorts/i.test(s.title));
 const PARTS='snippet,contentDetails,status';
 async function find(q){
-  const c=get('q:'+q,null);if(c&&Date.now()-c.t<108e5)return c.d;
-  const f=await call('search',{part:'id',type:'video',videoCategoryId:'10',videoEmbeddable:'true',videoDuration:'medium',maxResults:50,regionCode:'LK',q});
+  const c=get('q2:'+q,null);if(c&&Date.now()-c.t<108e5)return c.d;
+  const f=await call('search',{part:'id',type:'video',videoCategoryId:'10',videoEmbeddable:'true',maxResults:50,regionCode:'LK',q});
   const d=f.length?clean(await call('videos',{part:PARTS,id:f.map(i=>i.id.videoId).join()})):[];
-  put('q:'+q,{t:Date.now(),d});return d;
+  put('q2:'+q,{t:Date.now(),d});return d;
 }
 async function home(){
   if(!key){$('keyBox').hidden=false;$('msg').textContent='Sindu load karanna API key eka danna.';return}
@@ -146,7 +172,7 @@ function section(name,list,hero,row){
   list.forEach((s,i)=>{
     const c=document.createElement('button');c.className='card'+(hero&&!i?' hero':'');c.dataset.id=s.id;
     c.innerHTML='<div class="pic"><img alt="" loading="lazy"><span class="eq"><i></i><i></i><i></i></span></div><b class="one"></b><small class="one"></small>';
-    c.querySelector('img').src=s.img;c.querySelector('b').textContent=s.title;c.querySelector('small').textContent=s.by;
+    pic(c.querySelector('img'),s.id);c.querySelector('b').textContent=s.title;c.querySelector('small').textContent=s.by;
     c.onclick=()=>{queue=list;fails=0;full.classList.add('open');start(i)};g.append(c);
   });
   $('view').append(h,g);
@@ -163,32 +189,100 @@ function render(){
   mark();
 }
 
-let yt=null,ready=false;
+/* ===== IndexedDB URL cache ===== */
+let dbp=null;
+function db(){
+  if(dbp)return dbp;
+  dbp=new Promise((res,rej)=>{
+    const r=indexedDB.open('sindu',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('urls',{keyPath:'id'});
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+  });
+  return dbp;
+}
+async function dbGet(id){
+  try{const d=await db();return await new Promise(res=>{const q=d.transaction('urls').objectStore('urls').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch{return null}
+}
+async function dbPut(id,url,videoUrl){
+  try{const d=await db();await new Promise(res=>{const t=d.transaction('urls','readwrite');t.objectStore('urls').put({id,url,videoUrl:videoUrl||'',t:Date.now()});t.oncomplete=res;t.onerror=res})}catch{}
+}
+async function dbDel(id){
+  try{const d=await db();await new Promise(res=>{const t=d.transaction('urls','readwrite');t.objectStore('urls').delete(id);t.oncomplete=res;t.onerror=res})}catch{}
+}
+async function fetchUrl(id){
+  const r=await fetch(API+encodeURIComponent('https://youtu.be/'+id)),d=await r.json();
+  const url=d.best_mp3?.url;
+  if(!url)throw new Error('No stream');
+  const vurl=d.video_qualities?.[0]?.url||'';
+  await dbPut(id,url,vurl);
+  return {url,videoUrl:vurl};
+}
+
 function ui(on){document.body.classList.toggle('on-air',on);icon('play',on?'pause':'play');icon('mPlay',on?'pause':'play')}
 const heart=()=>$('like').classList.toggle('on',favs.some(f=>f.id===now?.id));
-function reset(){if(ready)yt.stopVideo();$('stage').classList.remove('yt');$('vid').hidden=true;ui(false)}
+function reset(){audio.pause();audio.removeAttribute('src');video.pause();video.removeAttribute('src');ui(false)}
 
+function setVideo(on){
+  videoOn=on;
+  $('videoWrap').classList.toggle('on',on);
+  $('videoWrap').setAttribute('aria-hidden',!on);
+  $('vidBtn').classList.toggle('on',on);
+  if(on&&videoUrl){
+    if(!video.getAttribute('src'))video.src=videoUrl;
+    video.currentTime=audio.currentTime;
+    if(!audio.paused)video.play().catch(()=>{});
+  }else video.pause();
+}
+$('vidBtn').onclick=()=>{
+  if(!videoUrl){$('note').textContent='Me sinduwata video stream ekak hambune na.';return}
+  setVideo(!videoOn);
+};
+
+/* ====== Sinduwa load kirima ====== */
 async function start(i){
   if(!queue[i])return;
-  idx=i;now=queue[i];const my=++job;reset();
+  idx=i;now=queue[i];const my=++job;reset();retry=0;
+  videoUrl='';setVideo(false);
   $('mini').hidden=false;$('note').textContent='Load wenawa...';
   $('title').textContent=$('mTitle').textContent=now.title;$('by').textContent=$('mBy').textContent=now.by;
-  $('art').src=$('mImg').src=now.img;$('amb').style.backgroundImage=`url("${now.img}")`;
+  pic($('art'),now.id,src=>$('amb').style.backgroundImage=`url("${src}")`);
+  pic($('mImg'),now.id);
   recent=[now,...recent.filter(r=>r.id!==now.id)].slice(0,20);put('recent',recent);heart();mark();loadLyrics(now);
-  play(my);
+  await loadAndPlay(my);
 }
-/* YouTube official player */
-function play(my){
-  if(location.protocol==='file:')return give('YouTube player ekata app eka host karanna one.',false);
-  if(!window.YT?.Player){setTimeout(()=>{if(my===job)play(my)},500);return}
-  $('vid').hidden=false;$('stage').classList.add('yt');
-  if(yt){if(ready)yt.loadVideoById(now.id);return}
-  yt=new YT.Player('yt',{videoId:now.id,playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1,origin:location.origin},events:{
-    onReady:()=>{ready=true;yt.loadVideoById(now.id)},
-    onStateChange:e=>{ui(e.data===1);if(e.data===1){$('note').textContent='';fails=0}if(e.data===0)ended()},
-    onError:()=>give('Me sinduwa play karanna ba.',true)
-  }});
+
+async function loadAndPlay(my){
+  try{
+    const cached=await dbGet(now.id);
+    let url='',vurl='';
+    if(cached&&cached.url&&Date.now()-cached.t<36e5){url=cached.url;vurl=cached.videoUrl||''}
+    else{const r=await fetchUrl(now.id);url=r.url;vurl=r.videoUrl}
+    if(my!==job)return;
+    videoUrl=vurl;
+    audio.src=url;
+    audio.load();
+    try{await audio.play()}catch(e){
+      if(e.name==='NotAllowedError'){if(my===job)$('note').textContent='Play obanna';return}
+      if(e.name==='AbortError'||e.name==='NotSupportedError')return; /* onerror eken balanawa */
+      throw e;
+    }
+    if(my===job){$('note').textContent='';fails=0;retry=0}
+  }catch(e){
+    if(my!==job)return;
+    await dbDel(now.id);
+    await streamRetry(my);
+  }
 }
+
+async function streamRetry(my){
+  if(my!==job)return;
+  if(++retry>5){give('Me sinduwa play karanna ba. Ilaga eka...',true);return}
+  reset();
+  await new Promise(r=>setTimeout(r,400));
+  if(my!==job)return;
+  await loadAndPlay(my);
+}
+
 function give(m,skip){reset();$('note').textContent=m;const my=job;if(skip&&++fails<3)setTimeout(()=>{if(my===job)next()},2000)}
 
 function showText(body){
@@ -212,41 +306,50 @@ async function loadLyrics(s){
   const parts=raw.replace(/[\u0D80-\u0DFF\u200D]+/g,'').split(/[|\-–~]/).map(x=>x.trim()).filter(x=>x.length>2);
   const qs=[...new Set([parts.slice(0,2).join(' - '),...parts.slice(0,2),raw.trim()])].filter(Boolean);
   try{
-    const all=(await Promise.all(qs.map(q=>fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q)).then(r=>r.json()).catch(()=>[])))).flat();
-    if(my!==lyrJob)return;
-    const n=v=>(v||'').toLowerCase().replace(/[^a-z0-9\u0D80-\u0DFF]/g,''),title=n(s.title),gap=x=>Math.abs(x.duration-s.len);
-    const named=x=>n(x.trackName).length>3&&title.includes(n(x.trackName));
-    const usable=all.filter(x=>x.syncedLyrics||x.plainLyrics);
-    /* namath gelapena ewa mulin; nathnam diga gelapena ewa */
-    let pool=usable.filter(named);if(!pool.length)pool=usable.filter(x=>gap(x)<8);
-    pool.sort((x,y)=>gap(x)-gap(y));
-    const hit=pool.find(x=>x.syncedLyrics)||pool[0];
-    if(hit)return showText(hit.syncedLyrics||hit.plainLyrics);
+    for(const q of qs){
+      const a=await(await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q))).json();
+      if(my!==lyrJob)return;
+      const n=v=>(v||'').toLowerCase().replace(/[^a-z0-9\u0D80-\u0DFF]/g,''),title=n(s.title),gap=x=>Math.abs(x.duration-s.len);
+      const ok=a.filter(x=>(x.syncedLyrics||x.plainLyrics)&&(gap(x)<8||(n(x.trackName).length>3&&title.includes(n(x.trackName))))).sort((x,y)=>gap(x)-gap(y));
+      const hit=ok.find(x=>x.syncedLyrics&&gap(x)<8)||ok[0];
+      if(hit)return showText(gap(hit)<8?hit.syncedLyrics||hit.plainLyrics:hit.plainLyrics||hit.syncedLyrics.replace(/\[.*?\]/g,''));
+    }
     throw 0;
   }catch{if(my===lyrJob){$('lyrics').textContent='Me sinduwata lyrics hambune na.';$('lyrics').className='sheet plain';say('Add lyrics obala danna puluwan')}}
 }
-const time=()=>ready?yt.getCurrentTime():0;
-const dur=()=>ready?yt.getDuration():0;
 setInterval(()=>{
-  const t=time()||0,d=dur()||0;$('cur').textContent=fmt(t);$('dur').textContent='-'+fmt(d-t);$('seek').value=d?t/d*1000:0;$('bar').style.width=(d?t/d*100:0)+'%';
+  const t=audio.currentTime||0,d=audio.duration||0;$('cur').textContent=fmt(t);$('dur').textContent='-'+fmt(d-t);$('seek').value=d?t/d*1000:0;$('bar').style.width=(d?t/d*100:0)+'%';
   let n=-1;while(lines[n+1]&&lines[n+1].t<=t)n++;
   if(n!==line){lines[line]?.p.classList.remove('on');line=n;const p=lines[n]?.p;if(p){p.classList.add('on');say(p.textContent,true);const b=$('lyrics');if(!b.hidden)b.scrollTo({top:p.offsetTop-b.clientHeight/2+p.clientHeight/2,behavior:'smooth'})}else if(lines.length)say('♪')}
 },300);
 
 function words(el,t){el.textContent='';t.split(/\s+/).filter(Boolean).forEach(w=>{const e=document.createElement('span');e.className='w';e.textContent=w;el.append(e,' ')})}
 function say(t,sing){words($('now'),t);$('now').classList.toggle('msg',!sing)}
-/* line time eka akuru gananata bedala wachana purawanawa */
 function fill(el,f){const w=el.querySelectorAll('.w'),all=[...w].reduce((n,e)=>n+e.textContent.length,0);let done=0;w.forEach(e=>{const len=e.textContent.length,p=Math.max(0,Math.min(1,(f*all-done)/len));done+=len;e.style.setProperty('--p',p*100+'%');e.classList.toggle('sing',p>0&&p<1)})}
-(function frame(){const l=lines[line];if(l){const span=Math.min((lines[line+1]?.t??l.t+5)-l.t,Math.max(1.5,l.p.textContent.length*.18)),f=(time()-l.t)/span;fill(l.p,f);fill($('now'),f)}requestAnimationFrame(frame)})();
-const seek=t=>{if(ready)yt.seekTo(t,true)};
+(function frame(){const l=lines[line];if(l){const span=Math.min((lines[line+1]?.t??l.t+5)-l.t,Math.max(1.5,l.p.textContent.length*.18)),f=(audio.currentTime-l.t)/span;fill(l.p,f);fill($('now'),f)}requestAnimationFrame(frame)})();
+const seek=t=>audio.currentTime=t;
 const showLyrics=on=>{$('lyrics').hidden=!on;line=-2};
 function toggle(){
-  if(!ready||$('vid').hidden)return start(idx);
-  yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo();
+  if(!audio.getAttribute('src'))start(idx);else audio.paused?audio.play().catch(()=>{}):audio.pause();
 }
 const next=()=>start(shuf?Math.floor(Math.random()*queue.length):(idx+1)%queue.length);
-function ended(){if(!rep)return next();yt.seekTo(0);yt.playVideo()}
-$('seek').oninput=e=>seek(e.target.value/1000*(dur()||0));
+function ended(){if(!rep)return next();audio.currentTime=0;audio.play()}
+audio.onplay=()=>{ui(true);if(videoOn&&videoUrl){video.currentTime=audio.currentTime;video.play().catch(()=>{})}};
+audio.onpause=()=>{ui(false);video.pause()};
+audio.onseeked=()=>{if(videoOn&&videoUrl)video.currentTime=audio.currentTime};
+audio.onended=ended;
+audio.onerror=()=>{
+  if(!audio.getAttribute('src'))return;
+  const my=job;
+  dbDel(now.id).finally(()=>{if(my===job)streamRetry(my)});
+};
+
+$('vplay').onclick=video.onclick=toggle;
+video.onplay=()=>$('videoWrap').classList.add('playing');
+video.onpause=()=>$('videoWrap').classList.remove('playing');
+video.onerror=()=>{if(video.getAttribute('src'))$('note').textContent='Video stream eka load une na.'};
+video.ontimeupdate=()=>{if(videoOn&&!audio.paused&&Math.abs(video.currentTime-audio.currentTime)>0.4)video.currentTime=audio.currentTime};
+$('seek').oninput=e=>seek(e.target.value/1000*(audio.duration||0));
 $('play').onclick=$('mPlay').onclick=toggle;$('next').onclick=$('mNext').onclick=next;
 $('prev').onclick=()=>start((idx-1+queue.length)%queue.length);
 $('shuf').onclick=()=>$('shuf').classList.toggle('on',shuf=!shuf);
@@ -258,7 +361,7 @@ let editing=null;
 $('edit').onclick=()=>{editing=now;$('edText').value=get('lyr:'+now.id,'');$('ed').hidden=false};
 $('edCancel').onclick=()=>$('ed').hidden=true;
 $('edSave').onclick=()=>{put('lyr:'+editing.id,$('edText').value.trim());$('ed').hidden=true;if(editing.id===now.id)loadLyrics(now)};
-$('mImg').onclick=$('mText').onclick=()=>full.classList.add('open');$('close').onclick=()=>{showLyrics(false);full.classList.remove('open')};
+$('mImg').onclick=$('mText').onclick=()=>full.classList.add('open');$('close').onclick=()=>{showLyrics(false);setVideo(false);full.classList.remove('open')};
 $('set').onclick=()=>$('keyBox').hidden=!$('keyBox').hidden;
 $('keyBox').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();put('key',key);$('keyBox').hidden=true;home()};
 $('search').onsubmit=async e=>{
